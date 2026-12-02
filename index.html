@@ -229,18 +229,15 @@ function spawn(){
   }
 }
 
-// ATUALIZAR PLACAR
 function updateHUD(){
   document.getElementById("score").textContent=Math.floor(score);
   document.getElementById("coins").textContent=coins;
   document.getElementById("timer").textContent=timeWithoutCoin.toFixed(1);
 }
 
-// REINICIAR PARTIDA
 function reset(){
   objects.forEach(o=>scene.remove(o.mesh));
   objects.length=0;
-
   lane=0;
   score=0;
   coins=0;
@@ -253,26 +250,22 @@ function reset(){
   crouchTime=0;
   timeWithoutCoin=0;
   timerStopped=false;
-
   player.position.set(0,0,3);
   torso.scale.y=1;
   torso.position.y=1.25;
   updateHUD();
 }
 
-// COMEÇAR
 function start(){
   reset();
   document.getElementById("message").style.display="none";
   playing=true;
 }
 
-// MENU E SKINS
 function showMenu(){
   playing=false;
   const panel=document.getElementById("message");
   panel.style.display="flex";
-
   panel.innerHTML=`
     <h1>SUBNY 3D</h1>
     <p>ESCOLHA SUA SKIN</p>
@@ -284,23 +277,19 @@ function showMenu(){
     </div>
     <button id="start">JOGAR</button>
   `;
-
   panel.querySelectorAll(".skinChoice").forEach(btn=>{
     btn.onclick=()=>{
       mats.shirt.color.setHex(parseInt(btn.dataset.shirt,16));
       mats.pants.color.setHex(parseInt(btn.dataset.pants,16));
     };
   });
-
   document.getElementById("start").onclick=start;
 }
 
-// FIM DE JOGO
 function endGame(){
   playing=false;
   const panel=document.getElementById("message");
   panel.style.display="flex";
-
   panel.innerHTML=`
     <h1>FIM DE JOGO!</h1>
     <p>
@@ -311,12 +300,10 @@ function endGame(){
     <button id="retry">JOGAR DE NOVO</button>
     <button id="backMenu">MENU</button>
   `;
-
   document.getElementById("retry").onclick=start;
   document.getElementById("backMenu").onclick=showMenu;
 }
 
-// MOVIMENTOS
 function move(dir){
   if(playing) lane=Math.max(-1,Math.min(1,lane+dir));
 }
@@ -339,7 +326,6 @@ function crouch(){
   }
 }
 
-// CONTROLES DO TECLADO
 document.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"||e.key==="a") move(-1);
   if(e.key==="ArrowRight"||e.key==="d") move(1);
@@ -347,7 +333,6 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"||e.key==="s") crouch();
 });
 
-// CONTROLES POR TOQUE
 let startX=0;
 let startY=0;
 
@@ -359,13 +344,13 @@ renderer.domElement.addEventListener("touchstart",e=>{
 renderer.domElement.addEventListener("touchend",e=>{
   const dx=e.changedTouches[0].clientX-startX;
   const dy=e.changedTouches[0].clientY-startY;
-
   if(Math.max(Math.abs(dx),Math.abs(dy))<25) return;
-
   if(Math.abs(dx)>Math.abs(dy)) move(dx>0?1:-1);
   else if(dy<0) jump();
   else crouch();
-},{passive:true});// ANIMAÇÃO
+},{passive:true});
+
+// ANIMAÇÃO
 const clock=new THREE.Clock();
 
 function animate(){
@@ -373,13 +358,9 @@ function animate(){
   const dt=Math.min(clock.getDelta(),0.04);
 
   if(playing){
-    // PONTOS E VELOCIDADE
     score+=dt*20;
     speed=Math.min(38,19+score/350);
-
-    // CRONÔMETRO
     if(!timerStopped) timeWithoutCoin+=dt;
-
     runTime+=dt*13;
     spawnTimer+=dt;
 
@@ -389,31 +370,25 @@ function animate(){
       spawnTimer=0;
     }
 
-    // MOVIMENTO DO PERSONAGEM
     player.position.x+=(lane*2.2-player.position.x)*Math.min(1,dt*12);
-
     legs[0].rotation.x=Math.sin(runTime)*0.8;
     legs[1].rotation.x=Math.sin(runTime+Math.PI)*0.8;
     arms[0].rotation.x=Math.sin(runTime+Math.PI)*0.65;
     arms[1].rotation.x=Math.sin(runTime)*0.65;
 
-    // PULO
     if(jumping){
       jumpTime+=dt;
       player.position.y=Math.sin(Math.min(1,jumpTime/0.78)*Math.PI)*1.75;
-
       if(jumpTime>=0.78){
         jumping=false;
         player.position.y=0;
       }
     }
 
-    // AGACHAMENTO
     if(crouching){
       crouchTime+=dt;
       torso.scale.y=0.52;
       torso.position.y=0.78;
-
       if(crouchTime>0.85){
         crouching=false;
         torso.scale.y=1;
@@ -424,13 +399,10 @@ function animate(){
       torso.position.y=1.25+Math.abs(Math.sin(runTime*2))*0.055;
     }
 
-    // OBSTÁCULOS E MOEDAS
     for(let i=objects.length-1;i>=0;i--){
       const o=objects[i];
-
       o.z+=speed*dt;
       o.mesh.position.z=o.z;
-
       if(o.type==="coin") o.mesh.rotation.y+=dt*4;
 
       if(o.z>1.6&&o.z<4.4&&o.lane===lane){
@@ -441,7 +413,6 @@ function animate(){
           objects.splice(i,1);
           continue;
         }
-
         if(
           o.type==="train"||
           (o.type==="barrier"&&!jumping)||
@@ -458,11 +429,9 @@ function animate(){
       }
     }
 
-    // PRÉDIOS
     buildings.forEach(b=>{
       if(b.position.z>14) b.position.z-=162;
     });
-
     updateHUD();
   }
 
@@ -471,11 +440,9 @@ function animate(){
   renderer.render(scene,camera);
 }
 
-// INICIAR MENU E ANIMAÇÃO
 showMenu();
 animate();
 
-// AJUSTAR TELA
 window.addEventListener("resize",()=>{
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
