@@ -421,8 +421,7 @@ function updateHUD(){
   document.getElementById("score").textContent=Math.floor(score);
   document.getElementById("coins").textContent=coins;
   document.getElementById("timer").textContent=timeWithoutCoin.toFixed(1);
-  document.getElementById("speed").textContent=speed.toFixed(1);
-}
+  
 
 function reset(){
   objects.forEach(o=>scene.remove(o.mesh));
