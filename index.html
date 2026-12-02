@@ -425,21 +425,53 @@ function start(){
 }
 
 function endGame(){
+  
+function showMenu(){
   playing=false;
 
   const panel=document.getElementById("message");
   panel.style.display="flex";
 
-  panel.innerHTML=
-    "<h1>FIM DE JOGO!</h1>"+
-    "<p>Pontos: "+Math.floor(score)+
-    "<br>Moedas: "+coins+"</p>"+
-    '<button id="start">JOGAR DE NOVO</button>';
+  panel.innerHTML=`
+    <h1>SUBNY 3D</h1>
+    <p>ESCOLHA SUA SKIN</p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <button class="skinChoice" data-shirt="16b9c9" data-pants="263c78">AZUL</button>
+      <button class="skinChoice" data-shirt="e52b35" data-pants="20232b">VERMELHA</button>
+      <button class="skinChoice" data-shirt="9b59ff" data-pants="eeeeee">ROXA</button>
+      <button class="skinChoice" data-shirt="20232b" data-pants="ffb900">PRETA</button>
+    </div>
+
+    <button id="start">JOGAR</button>
+  `;
+
+  panel.querySelectorAll(".skinChoice").forEach(btn=>{
+    btn.onclick=()=>{
+      mats.shirt.color.setHex(parseInt(btn.dataset.shirt,16));
+      mats.pants.color.setHex(parseInt(btn.dataset.pants,16));
+    };
+  });
 
   document.getElementById("start").onclick=start;
 }
 
-document.getElementById("start").onclick=start;
+function endGame(){
+  playing=false;
+
+  const panel=document.getElementById("message");
+  panel.style.display="flex";
+
+  panel.innerHTML=`
+    <h1>FIM DE JOGO!</h1>
+    <p>Pontos: ${Math.floor(score)}<br>Moedas: ${coins}</p>
+    <button id="retry">JOGAR DE NOVO</button>
+    <button id="backMenu">MENU</button>
+  `;
+
+  document.getElementById("retry").onclick=start;
+  document.getElementById("backMenu").onclick=showMenu;
+}
 
 function move(dir){
   if(playing){
@@ -447,8 +479,16 @@ function move(dir){
   }
 }
 
+
+  
 function jump(){
-  if(playing&&!jumping&&!crouching){
+  if(playing&&!jumping){
+    // Cancela o agachamento imediatamente
+    crouching=false;
+    crouchTime=0;
+    torso.scale.y=1;
+    torso.position.y=1.25;
+
     jumping=true;
     jumpTime=0;
   }
@@ -599,7 +639,7 @@ function animate(){
 
   renderer.render(scene,camera);
 }
-
+showMenu();
 animate();
 
 // AJUSTAR TAMANHO DA TELA
