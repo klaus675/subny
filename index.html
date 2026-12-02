@@ -305,7 +305,18 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.04);
 
  if(playing){
-  score+=Math.floor(dt*10);
+  
+runTime += dt * 13;
+
+legs[0].rotation.x = Math.sin(runTime) * 0.8;
+legs[1].rotation.x = Math.sin(runTime + Math.PI) * 0.8;
+
+arms[0].rotation.x = Math.sin(runTime + Math.PI) * 0.65;
+arms[1].rotation.x = Math.sin(runTime) * 0.65;
+
+torso.position.y = 1.15 + Math.abs(Math.sin(runTime * 2)) * 0.06;
+torso.rotation.z = Math.sin(runTime) * 0.035;
+score+=Math.floor(dt*10);
   speed=Math.min(.65,speed+dt*.002);
   player.position.x+=(lane*2.2-player.position.x)*.18;
 
