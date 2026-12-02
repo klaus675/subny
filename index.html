@@ -215,7 +215,7 @@ function spawn(){
   else if(r<0.48+difficulty) barrier(l,-75);
   else if(r<0.68+difficulty) overhead(l,-75);
   else{
-    for(let n=0;n<5;n++) coin(l,-75-n*2.5);
+    for(let n=0;n<10;n++) coin(l,-75-n*2.5);
   }
 
   if(score>300&&Math.random()<Math.min(0.15+score/5000,0.4)){
