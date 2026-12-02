@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -42,7 +41,7 @@ canvas {
   left: 15px;
   z-index: 5;
   color: white;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: bold;
   text-shadow: 2px 2px 4px black;
   line-height: 1.7;
@@ -104,7 +103,9 @@ button {
 
   <div id="hud">
     PONTOS: <span id="score">0</span><br>
-    MOEDAS: <span id="coins">0</span>
+    MOEDAS: <span id="coins">0</span><br>
+    TEMPO SEM MOEDA: <span id="timer">0.0</span>s<br>
+    VELOCIDADE: <span id="speed">19</span>
   </div>
 
   <div id="message">
@@ -318,6 +319,10 @@ let coins=0;
 let speed=19;
 let spawnTimer=0;
 
+// CRONÔMETRO
+let timeWithoutCoin=0;
+let timerStopped=false;
+
 const objects=[];
 
 // TREM
@@ -375,18 +380,40 @@ function coin(l,z){
   scene.add(mesh);
 
   objects.push({mesh,z,lane:l,type:"coin"});
-}
-
+}// GERAR OBSTÁCULOS E MOEDAS
 function spawn(){
-  const l=Math.floor(Math.random()*3)-1;
+  const difficulty=Math.min(score/1500,0.25);
   const r=Math.random();
 
-  if(r<0.30) train(l,-75);
-  else if(r<0.52) barrier(l,-75);
-  else if(r<0.70) overhead(l,-75);
+  // Mais variedade e dificuldade conforme os pontos
+  const l=Math.floor(Math.random()*3)-1;
+
+  if(r<0.25+difficulty){
+    train(l,-75);
+  }
+  else if(r<0.48+difficulty){
+    barrier(l,-75);
+  }
+  else if(r<0.68+difficulty){
+    overhead(l,-75);
+  }
   else {
     for(let n=0;n<5;n++){
       coin(l,-75-n*2.5);
+    }
+  }
+
+  // Chance de criar um segundo obstáculo em outra faixa
+  if(score>300 && Math.random()<Math.min(0.15+score/5000,0.4)){
+    let secondLane;
+    do{
+      secondLane=Math.floor(Math.random()*3)-1;
+    }while(secondLane===l);
+
+    if(Math.random()<0.5){
+      barrier(secondLane,-88);
+    }else{
+      train(secondLane,-88);
     }
   }
 }
@@ -394,6 +421,8 @@ function spawn(){
 function updateHUD(){
   document.getElementById("score").textContent=Math.floor(score);
   document.getElementById("coins").textContent=coins;
+  document.getElementById("timer").textContent=timeWithoutCoin.toFixed(1);
+  document.getElementById("speed").textContent=speed.toFixed(1);
 }
 
 function reset(){
@@ -411,6 +440,9 @@ function reset(){
   jumpTime=0;
   crouchTime=0;
 
+  timeWithoutCoin=0;
+  timerStopped=false;
+
   player.position.set(0,0,3);
   torso.scale.y=1;
   torso.position.y=1.25;
@@ -424,8 +456,6 @@ function start(){
   playing=true;
 }
 
-
-  
 function showMenu(){
   playing=false;
 
@@ -464,7 +494,11 @@ function endGame(){
 
   panel.innerHTML=`
     <h1>FIM DE JOGO!</h1>
-    <p>Pontos: ${Math.floor(score)}<br>Moedas: ${coins}</p>
+    <p>
+      Pontos: ${Math.floor(score)}<br>
+      Moedas: ${coins}<br>
+      Tempo sem moeda: ${timeWithoutCoin.toFixed(1)} segundos
+    </p>
     <button id="retry">JOGAR DE NOVO</button>
     <button id="backMenu">MENU</button>
   `;
@@ -479,11 +513,8 @@ function move(dir){
   }
 }
 
-
-  
 function jump(){
   if(playing&&!jumping){
-    // Cancela o agachamento imediatamente
     crouching=false;
     crouchTime=0;
     torso.scale.y=1;
@@ -531,9 +562,7 @@ renderer.domElement.addEventListener("touchend",e=>{
   }else{
     crouch();
   }
-},{passive:true});
-
-// ANIMAÇÃO
+},{passive:true});// ANIMAÇÃO
 const clock=new THREE.Clock();
 
 function animate(){
@@ -542,12 +571,24 @@ function animate(){
   const dt=Math.min(clock.getDelta(),0.04);
 
   if(playing){
+
+    // PONTUAÇÃO E VELOCIDADE PROGRESSIVA
     score+=dt*20;
-    speed=Math.min(30,speed+dt*0.25);
+
+    speed=Math.min(38,19+score/350);
+
+    // CRONÔMETRO SEM MOEDA
+    if(!timerStopped){
+      timeWithoutCoin+=dt;
+    }
+
     runTime+=dt*13;
     spawnTimer+=dt;
 
-    if(spawnTimer>1.05){
+    // MAIS OBSTÁCULOS CONFORME O TEMPO
+    const spawnInterval=Math.max(0.48,1.05-score/5000);
+
+    if(spawnTimer>spawnInterval){
       spawn();
       spawnTimer=0;
     }
@@ -565,6 +606,7 @@ function animate(){
     // PULO
     if(jumping){
       jumpTime+=dt;
+
       player.position.y=
         Math.sin(Math.min(1,jumpTime/0.78)*Math.PI)*1.75;
 
@@ -601,8 +643,13 @@ function animate(){
       }
 
       if(o.z>1.6&&o.z<4.4&&o.lane===lane){
+
         if(o.type==="coin"){
           coins++;
+
+          // PARA O CRONÔMETRO DEFINITIVAMENTE NESTA PARTIDA
+          timerStopped=true;
+
           scene.remove(o.mesh);
           objects.splice(i,1);
           continue;
@@ -639,6 +686,7 @@ function animate(){
 
   renderer.render(scene,camera);
 }
+
 showMenu();
 animate();
 
