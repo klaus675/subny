@@ -386,15 +386,27 @@ function animate(){
       }
     }
 
-    if(crouching){
-      crouchTime+=dt;
-      torso.scale.y=0.52;
-      torso.position.y=0.78;
-      if(crouchTime>0.85){
-        crouching=false;
-        torso.scale.y=1;
-        torso.position.y=1.25;
-      }
+    if(rolling){
+  rollTime+=dt;
+  torso.rotation.x=(rollTime/0.7)*Math.PI*2;
+  if(rollTime>=0.7){
+    rolling=false;
+    rollTime=0;
+    torso.rotation.x=0;
+  }
+}else if(crouching){
+  crouchTime+=dt;
+  torso.scale.y=0.52;
+  torso.position.y=0.78;
+  if(crouchTime>0.85){
+    crouching=false;
+    torso.scale.y=1;
+    torso.position.y=1.25;
+  }
+}else if(!jumping){
+  torso.scale.y=1;
+  torso.position.y=1.25+Math.abs(Math.sin(runTime*2))*0.055;
+}
     }else if(!jumping){
       torso.scale.y=1;
       torso.position.y=1.25+Math.abs(Math.sin(runTime*2))*0.055;
