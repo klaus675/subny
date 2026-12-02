@@ -3,194 +3,223 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
 <title>Corredor do Metrô</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101522;font-family:Arial;color:white}
-#hud{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;font-size:20px;z-index:2}
-#help{position:absolute;bottom:25px;width:100%;text-align:center;color:white;z-index:2}
-#start{position:absolute;inset:0;background:#101522dd;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:5}
-button{background:#ffb900;color:#171717;border:0;border-radius:12px;padding:15px 30px;font-size:21px;font-weight:bold}
-h1{color:#ffcb35}
+body{margin:0;overflow:hidden;background:#14243b;font-family:Arial;touch-action:none}
+canvas{display:block;width:100%;height:100vh}
+#hud{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;color:white;font-size:22px;font-weight:bold;pointer-events:none}
+#menu{position:absolute;inset:0;background:#101b2eeF;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;text-align:center;padding:20px}
+h1{color:#ffd12e;font-size:32px}
+button{border:0;border-radius:15px;background:#ffca28;padding:16px 38px;font-size:22px;font-weight:bold}
+#help{color:white;position:absolute;bottom:15px;text-align:center;width:100%;pointer-events:none}
 </style>
 </head>
 <body>
+<canvas id="game"></canvas>
 <div id="hud">
- <div>🪙 <span id="coins">0</span></div>
- <div>🏆 <span id="score">0</span></div>
+ <span>🪙 <span id="coins">0</span></span>
+ <span>🏆 <span id="score">0</span></span>
 </div>
-<div id="start">
+<div id="menu">
  <h1>🚇 CORREDOR DO METRÔ</h1>
  <p>Desvie dos trens e colete moedas!</p>
- <p>⬅️ ➡️ Deslize para os lados</p>
- <button onclick="startGame()">JOGAR</button>
+ <p>⬅️ Deslize para os lados ➡️</p>
+ <button id="play">JOGAR</button>
 </div>
-<div id="help">Deslize para os lados para mudar de trilho</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="help">DESLIZE PARA MUDAR DE TRILHO</div>
+
 <script>
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x182b48);
-scene.fog=new THREE.Fog(0x182b48,25,90);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
-camera.position.set(0,7,12);
-camera.lookAt(0,1,-10);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
-const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(-5,12,5);
-scene.add(light);
-const material=(color)=>new THREE.MeshStandardMaterial({color});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,150),material(0x303b49));
-floor.rotation.x=-Math.PI/2;
-floor.position.z=-35;
-scene.add(floor);
-for(let lane=-1;lane<=1;lane++){
- let x=lane*2;
- for(let side of [-.65,.65]){
-  let rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,150),material(0xaaaaaa));
-  rail.position.set(x+side,.12,-35);
-  scene.add(rail);
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const menu=document.getElementById("menu");
+let W,H,playing=false,lane=0,objects=[];
+let coins=0,score=0,speed=0.35,last=0,spawn=0;
+
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;H=innerHeight;
+ draw();
+}
+addEventListener("resize",resize);
+
+function road(){
+ ctx.fillStyle="#182c40";
+ ctx.fillRect(0,0,W,H);
+
+ ctx.fillStyle="#3d4851";
+ ctx.beginPath();
+ ctx.moveTo(W*.42,H*.2);
+ ctx.lineTo(W*.58,H*.2);
+ ctx.lineTo(W*1.1,H);
+ ctx.lineTo(-W*.1,H);
+ ctx.fill();
+
+ for(let i=0;i<3;i++){
+  let x=W*(.25+i*.25);
+  ctx.strokeStyle="#b9c3c8";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(W/2+(x-W/2)*.35,H*.2);
+  ctx.lineTo(x,H);
+  ctx.stroke();
+ }
+ for(let i=0;i<18;i++){
+  let z=(i/18+((score*.003)%1))%1;
+  let y=H*.2+z*z*H*.8;
+  let half=W*(.08+z*.55);
+  ctx.strokeStyle="#9b8064";
+  ctx.lineWidth=2+z*4;
+  ctx.beginPath();
+  ctx.moveTo(W/2-half,y);
+  ctx.lineTo(W/2+half,y);
+  ctx.stroke();
+ }
+ for(let side of [-1,1]){
+  ctx.fillStyle="#263b50";
+  ctx.fillRect(side===-1?0:W*.88,0,W*.12,H);
+  for(let i=0;i<7;i++){
+   let y=(i*100+(score*.7)%100);
+   ctx.fillStyle="#52667a";
+   ctx.fillRect(side===-1?15:W-45,y,30,55);
+  }
  }
 }
-for(let z=-100;z<10;z+=2){
- let sleeper=new THREE.Mesh(new THREE.BoxGeometry(6,.12,.3),material(0x795b43));
- sleeper.position.set(0,.05,z);
- scene.add(sleeper);
+
+function laneX(l,z){
+ let perspective=.25+z*.75;
+ return W/2+(l*W*.25*perspective);
 }
-for(let side of [-1,1]){
- let wall=new THREE.Mesh(new THREE.BoxGeometry(.5,8,150),material(0x26374d));
- wall.position.set(side*8,3,-35);
- scene.add(wall);
+function drawPlayer(){
+ let x=laneX(lane,1),y=H*.82;
+ ctx.fillStyle="#111";
+ ctx.beginPath();
+ ctx.ellipse(x,y+5,22,9,0,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="#ffbd36";
+ ctx.fillRect(x-16,y-55,32,48);
+ ctx.fillStyle="#f1c39b";
+ ctx.beginPath();
+ ctx.arc(x,y-68,14,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="#25344c";
+ ctx.fillRect(x-16,y-8,12,22);
+ ctx.fillRect(x+4,y-8,12,22);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x-10,y-73,5,4);
+ ctx.fillRect(x+5,y-73,5,4);
 }
-const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),material(0xffc42c));
-body.position.y=1.15;
-player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,16),material(0xffd0a0));
-head.position.y=2;
-player.add(head);
-scene.add(player);
-player.position.set(0,0,3);
-let lane=0,objects=[],running=false,score=0,coins=0,speed=18,last=0,spawn=0;
-function makeObject(type){
- let group=new THREE.Group();
- let x=laneRandom()*2;
- if(type==="train"){
-  let mesh=new THREE.Mesh(new THREE.BoxGeometry(1.7,3.8,4),material(0x176bc2));
-  mesh.position.y=1.9;
-  group.add(mesh);
-  let window1=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,.05),material(0x83dcff));
-  window1.position.set(0,2.7,2.02);
-  group.add(window1);
+function drawObject(o){
+ let z=o.z;
+ let x=laneX(o.lane,z);
+ let y=H*(.2+z*.65);
+ let size=12+z*55;
+ if(o.type==="coin"){
+  ctx.fillStyle="#ffd52e";
+  ctx.beginPath();
+  ctx.arc(x,y,size*.28,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="#fff09b";
+  ctx.lineWidth=3;
+  ctx.stroke();
  }else{
-  let mesh=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.3,1.3),material(0xff6935));
-  mesh.position.y=.7;
-  group.add(mesh);
+  ctx.fillStyle=o.type==="train"?"#176bc2":"#ff6633";
+  ctx.fillRect(x-size*.65,y-size*1.2,size*1.3,size*1.2);
+  if(o.type==="train"){
+   ctx.fillStyle="#8ce5ff";
+   ctx.fillRect(x-size*.45,y-size,size*.9,size*.35);
+   ctx.fillStyle="#333";
+   ctx.fillRect(x-size*.7,y-size*.18,size*.25,size*.2);
+   ctx.fillRect(x+size*.45,y-size*.18,size*.25,size*.2);
+  }
  }
- group.position.set(x,0,-55);
- scene.add(group);
- objects.push({group,type});
 }
-function laneRandom(){
- return Math.floor(Math.random()*3)-1;
+
+function draw(){
+ if(!ctx)return;
+ road();
+ objects.forEach(drawObject);
+ drawPlayer();
 }
-function makeCoin(){
- let coin=new THREE.Mesh(new THREE.TorusGeometry(.35,.12,8,20),material(0xffd52a));
- coin.position.set(laneRandom()*2,1.4,-55);
- scene.add(coin);
- objects.push({group:coin,type:"coin"});
-}
-function startGame(){
- document.getElementById("start").style.display="none";
- objects.forEach(o=>scene.remove(o.group));
- objects=[];
- lane=0;score=0;coins=0;speed=18;spawn=0;
- player.position.x=0;
- running=true;
+
+function start(){
+ menu.style.display="none";
+ objects=[];coins=0;score=0;lane=0;
+ speed=.35;spawn=0;playing=true;
  last=performance.now();
  requestAnimationFrame(loop);
 }
-function move(dir){
- if(!running)return;
- lane=Math.max(-1,Math.min(1,lane+dir));
+
+function addObject(){
+ let l=Math.floor(Math.random()*3)-1;
+ let type=Math.random()<.65?"train":"box";
+ objects.push({lane:l,type:type,z:0});
+ if(Math.random()<.8){
+  objects.push({lane:Math.floor(Math.random()*3)-1,type:"coin",z:0});
+ }
 }
+
+function move(d){
+ if(!playing)return;
+ lane=Math.max(-1,Math.min(1,lane+d));
+}
+
+function finish(){
+ playing=false;
+ menu.style.display="flex";
+ menu.innerHTML="<h1>FIM DE JOGO!</h1><p>🏆 Pontos: "+score+"</p><p>🪙 Moedas: "+coins+"</p><button onclick='start()'>JOGAR NOVAMENTE</button>";
+}
+
+function loop(now){
+ if(!playing)return;
+ let dt=Math.min((now-last)/1000,.04);
+ last=now;
+ score+=Math.floor(dt*20);
+ spawn-=dt;
+ if(spawn<=0){
+  addObject();
+  spawn=1.1;
+ }
+ speed=Math.min(.65,speed+dt*.003);
+ for(let i=objects.length-1;i>=0;i--){
+  let o=objects[i];
+  o.z+=speed*dt;
+  if(o.z>.91 && o.z<1.04 && o.lane===lane){
+   if(o.type==="coin"){
+    coins++;
+    objects.splice(i,1);
+    continue;
+   }else{
+    finish();
+    return;
+   }
+  }
+  if(o.z>1.1)objects.splice(i,1);
+ }
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("score").textContent=score;
+ draw();
+ requestAnimationFrame(loop);
+}
+
+let sx=0,sy=0;
+canvas.addEventListener("touchstart",e=>{
+ sx=e.touches[0].clientX;
+ sy=e.touches[0].clientY;
+},{passive:true});
+canvas.addEventListener("touchend",e=>{
+ let dx=e.changedTouches[0].clientX-sx;
+ if(Math.abs(dx)>25)move(dx>0?1:-1);
+},{passive:true});
 addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft"||e.key==="a")move(-1);
  if(e.key==="ArrowRight"||e.key==="d")move(1);
 });
-let startX=0,startY=0;
-addEventListener("touchstart",e=>{
- startX=e.touches[0].clientX;
- startY=e.touches[0].clientY;
-},{passive:true});
-addEventListener("touchend",e=>{
- let dx=e.changedTouches[0].clientX-startX;
- let dy=e.changedTouches[0].clientY-startY;
- if(Math.abs(dx)>25)move(dx>0?1:-1);
- if(Math.abs(dy)>35 && dy<0)player.position.y=.7;
-},{passive:true});
-function endGame(){
- running=false;
- document.getElementById("start").style.display="flex";
- document.getElementById("start").innerHTML=
- '<h1>FIM DE JOGO!</h1><p>🏆 Pontuação: '+score+
- '</p><p>🪙 Moedas: '+coins+
- '</p><button onclick="startGame()">JOGAR NOVAMENTE</button>';
-}
-function loop(now){
- if(!running)return;
- requestAnimationFrame(loop);
- let dt=Math.min((now-last)/1000,.05);
- last=now;
- score+=Math.floor(dt*10);
- speed+=dt*.15;
- player.position.x+=(lane*2-player.position.x)*Math.min(1,dt*12);
- player.position.y*=.9;
- player.rotation.z=(lane*2-player.position.x)*.04;
- player.position.y=Math.max(0,player.position.y);
- spawn-=dt;
- if(spawn<=0){
-  if(Math.random()<.65)makeObject("train");
-  else makeObject("box");
-  if(Math.random()<.8)makeCoin();
-  spawn=Math.max(.65,1.5-speed/35);
- }
- for(let i=objects.length-1;i>=0;i--){
-  let o=objects[i];
-  o.group.position.z+=speed*dt;
-  if(o.type==="coin")o.group.rotation.y+=dt*4;
-  if(Math.abs(o.group.position.z-3)<1.1 &&
-     Math.abs(o.group.position.x-player.position.x)<1){
-   if(o.type==="coin"){
-    coins++;
-    scene.remove(o.group);
-    objects.splice(i,1);
-    continue;
-   }else{
-    endGame();
-    return;
-   }
-  }
-  if(o.group.position.z>12){
-   scene.remove(o.group);
-   objects.splice(i,1);
-  }
- }
- document.getElementById("coins").textContent=coins;
- document.getElementById("score").textContent=score;
- renderer.render(scene,camera);
-}
-function resize(){
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-}
-addEventListener("resize",resize);
-renderer.render(scene,camera);
+document.getElementById("play").onclick=start;
+resize();
 </script>
 </body>
 </html>
