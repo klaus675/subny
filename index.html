@@ -119,20 +119,65 @@ for(let side of [-1,1]){
 }
 
 // Personagem
-const player=new THREE.Group();
+
+// PERSONAGEM 3D ARTICULADO
+const player = new THREE.Group();
 scene.add(player);
 player.position.set(0,0,3);
 
-const body=box(.85,1.15,.5,materials.blue,0,1.05,0,player);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),materials.skin);
-head.position.set(0,1.9,0);
-head.castShadow=true;
-player.add(head);
-box(.9,.22,.55,materials.red,0,2.18,0,player);
-box(.22,.7,.25,materials.dark,-.24,.35,0,player);
-box(.22,.7,.25,materials.dark,.24,.35,0,player);
-box(.2,.8,.25,materials.skin,-.55,1.1,0,player);
-box(.2,.8,.25,materials.skin,.55,1.1,0,player);
+const skin = new THREE.MeshStandardMaterial({color:0xffbd83});
+const shirt = new THREE.MeshStandardMaterial({color:0x1689e8});
+const pants = new THREE.MeshStandardMaterial({color:0x252b3a});
+const shoes = new THREE.MeshStandardMaterial({color:0xffffff});
+const red = new THREE.MeshStandardMaterial({color:0xe84141});
+
+function part(parent,w,h,d,mat,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
+const torso=new THREE.Group();
+torso.position.y=1.15;
+player.add(torso);
+
+part(torso,.75,1,.42,shirt,0,0,0);
+
+// Cabeça e boné
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,24,18),skin);
+head.position.set(0,.72,0);
+torso.add(head);
+part(torso,.72,.15,.5,red,0,1.02,0);
+
+// Braços articulados
+const arms=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();
+ arm.position.set(side*.48,.38,0);
+ torso.add(arm);
+ part(arm,.23,.48,.25,shirt,0,-.24,0);
+ part(arm,.19,.42,.2,skin,0,-.68,0);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),skin);
+ hand.position.y=-.91;
+ arm.add(hand);
+ arms.push(arm);
+}
+
+// Pernas articuladas
+const legs=[];
+for(const side of [-1,1]){
+ const leg=new THREE.Group();
+ leg.position.set(side*.22,-.48,0);
+ torso.add(leg);
+ part(leg,.27,.48,.3,pants,0,-.24,0);
+ part(leg,.23,.4,.25,pants,0,-.65,0);
+ part(leg,.3,.16,.48,shoes,0,-.91,.1);
+ legs.push(leg);
+}
+
+let runTime=0;
 
 let lane=0;
 let jumping=false;
