@@ -4,216 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SUBNY 3D</title>
-
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #080d20;
-  font-family: Arial, sans-serif;
-  touch-action: none;
-}
-
-#game {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-#hud {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 5;
-  color: white;
-  font-size: 19px;
-  font-weight: bold;
-  text-shadow: 2px 2px 4px black;
-  line-height: 1.7;
-  pointer-events: none;
-}
-
-#message {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  color: white;
-  text-align: center;
-  background: rgba(0,0,0,.65);
-}
-
-#message h1 {
-  font-size: 42px;
-  color: #ffe600;
-  text-shadow: 3px 3px 5px black;
-}
-
-#message p {
-  font-size: 19px;
-  line-height: 1.5;
-}
-
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 16px 30px;
-  background: #ffe600;
-  color: #111;
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#hint {
-  position: absolute;
-  bottom: 18px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  color: white;
-  font-size: 13px;
-  text-shadow: 2px 2px 4px black;
-  pointer-events: none;
-}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#080d20;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:15px;left:15px;z-index:5;color:white;font-size:19px;font-weight:bold;text-shadow:2px 2px 4px black;line-height:1.7;pointer-events:none}
+#message{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;color:white;text-align:center;background:rgba(0,0,0,.65)}
+#message h1{font-size:42px;color:#ffe600;text-shadow:3px 3px 5px black}
+#message p{font-size:19px;line-height:1.5}
+button{border:0;border-radius:14px;padding:16px 30px;background:#ffe600;color:#111;font-size:20px;font-weight:bold;cursor:pointer}
+#hint{position:absolute;bottom:18px;left:0;width:100%;text-align:center;color:white;font-size:13px;text-shadow:2px 2px 4px black;pointer-events:none}
 </style>
 </head>
-
 <body>
 <div id="game">
-
   <div id="hud">
     PONTOS: <span id="score">0</span><br>
     MOEDAS: <span id="coins">0</span><br>
-    TEMPO SEM MOEDA: <span id="timer">0.0</span>s<br>
-    </div>
-
+    TEMPO SEM MOEDA: <span id="timer">0.0</span>s
+  </div>
   <div id="message">
     <h1>SUBNY 3D</h1>
     <p>Prepare-se para correr!</p>
     <button id="start">JOGAR</button>
   </div>
-
-  <div id="hint">
-    DESLIZE PARA OS LADOS, PARA CIMA OU PARA BAIXO
-  </div>
-
+  <div id="hint">DESLIZE PARA OS LADOS, PARA CIMA OU PARA BAIXO</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-
-if (!window.THREE) {
+if(!window.THREE){
   alert("Erro ao carregar o jogo. Verifique sua internet.");
-} else {
+}else{
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 35, 115);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,35,115);
 
-const camera = new THREE.PerspectiveCamera(
-  65,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  200
-);
+const camera=new THREE.PerspectiveCamera(65,window.innerWidth/window.innerHeight,0.1,200);
+camera.position.set(0,6,11);
+camera.lookAt(0,1,0);
 
-camera.position.set(0, 6, 11);
-camera.lookAt(0, 1, 0);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
-
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.getElementById("game").appendChild(renderer.domElement);
 
-// ILUMINAÇÃO
-const ambient = new THREE.HemisphereLight(0xffffff, 0x526080, 1.5);
+const ambient=new THREE.HemisphereLight(0xffffff,0x526080,1.5);
 scene.add(ambient);
-
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(-8, 15, 8);
-sun.castShadow = true;
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(-8,15,8);
+sun.castShadow=true;
 scene.add(sun);
 
-// MATERIAIS
-function material(color, roughness=0.8, metalness=0) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness,
-    metalness
-  });
+function material(color,roughness=0.8,metalness=0){
+  return new THREE.MeshStandardMaterial({color,roughness,metalness});
 }
 
-const mats = {
-  ground: material(0x333b49),
-  rail: material(0x777e89, 0.35, 0.8),
-  sleeper: material(0x51483e),
-  building1: material(0x64758b),
-  building2: material(0x9a8b7c),
-  building3: material(0x4c5d70),
-  window: material(0x9de6ff, 0.25, 0.2),
-  yellow: material(0xffd600, 0.35),
-  red: material(0xe52b35),
-  blue: material(0x1679dc),
-  black: material(0x20232b),
-  white: material(0xffffff),
-  skin: material(0xe6a16e),
-  shirt: material(0x16b9c9),
-  pants: material(0x263c78),
-  shoes: material(0xeeeeee),
-  coin: material(0xffd700, 0.25, 0.8)
+const mats={
+  ground:material(0x333b49),
+  rail:material(0x777e89,0.35,0.8),
+  sleeper:material(0x51483e),
+  building1:material(0x64758b),
+  building2:material(0x9a8b7c),
+  building3:material(0x4c5d70),
+  window:material(0x9de6ff,0.25,0.2),
+  yellow:material(0xffd600,0.35),
+  red:material(0xe52b35),
+  blue:material(0x1679dc),
+  black:material(0x20232b),
+  white:material(0xffffff),
+  skin:material(0xe6a16e),
+  shirt:material(0x16b9c9),
+  pants:material(0x263c78),
+  shoes:material(0xeeeeee),
+  coin:material(0xffd700,0.25,0.8)
 };
 
-// CRIAR FORMAS
-function box(w,h,d,mat,x,y,z,parent=scene) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
-    mat
-  );
-
+function box(w,h,d,mat,x,y,z,parent=scene){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   mesh.position.set(x,y,z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
   parent.add(mesh);
-
   return mesh;
 }
 
-// CHÃO
+// CHÃO E TRILHOS
 box(30,0.3,180,mats.ground,0,-0.2,-65);
 
-// TRILHOS
 for(let lane=-1;lane<=1;lane++){
   const x=lane*2.2;
-
   box(0.13,0.16,180,mats.rail,x-0.8,0,-65);
   box(0.13,0.16,180,mats.rail,x+0.8,0,-65);
-
   for(let z=-145;z<15;z+=3){
     box(2,0.12,0.35,mats.sleeper,x,-0.08,z);
   }
@@ -221,38 +107,18 @@ for(let lane=-1;lane<=1;lane++){
 
 // PRÉDIOS
 const buildings=[];
-
 for(let side of [-1,1]){
   for(let i=0;i<18;i++){
     const h=7+Math.random()*12;
     const w=5+Math.random()*3;
     const z=-i*9-8;
-
-    const mat=[
-      mats.building1,
-      mats.building2,
-      mats.building3
-    ][Math.floor(Math.random()*3)];
-
-    const b=box(
-      w,h,7,
-      mat,
-      side*(8+Math.random()*2),
-      h/2,
-      z
-    );
-
+    const mat=[mats.building1,mats.building2,mats.building3][Math.floor(Math.random()*3)];
+    const b=box(w,h,7,mat,side*(8+Math.random()*2),h/2,z);
     buildings.push(b);
 
     for(let row=0;row<Math.floor(h/2);row++){
       for(let col=0;col<2;col++){
-        box(
-          0.8,0.9,0.08,
-          mats.window,
-          b.position.x+(col===0?-1:1),
-          1.5+row*2,
-          z+3.55
-        );
+        box(0.8,0.9,0.08,mats.window,b.position.x+(col===0?-1:1),1.5+row*2,z+3.55);
       }
     }
   }
@@ -261,34 +127,23 @@ for(let side of [-1,1]){
 // PERSONAGEM
 const player=new THREE.Group();
 scene.add(player);
-
 const torso=new THREE.Group();
 player.add(torso);
-
 box(0.75,0.9,0.4,mats.shirt,0,0,0,torso);
 
 const head=new THREE.Group();
 torso.add(head);
-
-const headMesh=new THREE.Mesh(
-  new THREE.SphereGeometry(0.28,16,16),
-  mats.skin
-);
+const headMesh=new THREE.Mesh(new THREE.SphereGeometry(0.28,16,16),mats.skin);
 headMesh.position.y=0.68;
 head.add(headMesh);
-
-// CABELO
 box(0.5,0.16,0.48,mats.black,0,0.87,0,head);
 
-// BRAÇOS
 const arms=[];
 const legs=[];
-
 for(let side of [-1,1]){
   const arm=new THREE.Group();
   arm.position.set(side*0.48,0.3,0);
   torso.add(arm);
-
   box(0.2,0.65,0.2,mats.shirt,0,-0.3,0,arm);
   box(0.19,0.2,0.19,mats.skin,0,-0.68,0,arm);
   arms.push(arm);
@@ -296,133 +151,92 @@ for(let side of [-1,1]){
   const leg=new THREE.Group();
   leg.position.set(side*0.2,-0.48,0);
   torso.add(leg);
-
   box(0.25,0.65,0.28,mats.pants,0,-0.3,0,leg);
   box(0.3,0.16,0.42,mats.shoes,0,-0.68,0.06,leg);
   legs.push(leg);
 }
-
 torso.position.y=1.25;
 player.position.set(0,0,3);
 
 // ESTADO DO JOGO
-let lane=0;
-let playing=false;
-let jumping=false;
-let jumpTime=0;
-let crouching=false;
-let crouchTime=0;
-let runTime=0;
-let score=0;
-let coins=0;
-let speed=19;
-let spawnTimer=0;
-
-// CRONÔMETRO
-let timeWithoutCoin=0;
-let timerStopped=false;
-
+let lane=0,playing=false,jumping=false,jumpTime=0;
+let crouching=false,crouchTime=0,runTime=0;
+let score=0,coins=0,speed=19,spawnTimer=0;
+let timeWithoutCoin=0,timerStopped=false;
 const objects=[];
 
 // TREM
 function train(l,z){
   const group=new THREE.Group();
-  const x=l*2.2;
-
   box(1.8,3.3,9,mats.red,0,1.65,0,group);
   box(1.5,1.2,0.1,mats.window,0,2.4,4.56,group);
   box(0.4,0.5,0.1,mats.white,-0.5,1.4,4.56,group);
   box(0.4,0.5,0.1,mats.white,0.5,1.4,4.56,group);
-
-  group.position.set(x,0,z);
+  group.position.set(l*2.2,0,z);
   scene.add(group);
-
   objects.push({mesh:group,z,lane:l,type:"train"});
 }
 
 // BARREIRA
 function barrier(l,z){
   const group=new THREE.Group();
-
   box(1.7,0.8,0.6,mats.yellow,0,0.5,0,group);
   box(0.25,1.1,0.7,mats.black,-0.55,0.55,0.05,group);
   box(0.25,1.1,0.7,mats.black,0.55,0.55,0.05,group);
-
   group.position.set(l*2.2,0,z);
   scene.add(group);
-
   objects.push({mesh:group,z,lane:l,type:"barrier"});
 }
 
 // OBSTÁCULO PARA AGACHAR
 function overhead(l,z){
   const group=new THREE.Group();
-
   box(0.18,2.2,0.2,mats.blue,-0.8,1.1,0,group);
   box(0.18,2.2,0.2,mats.blue,0.8,1.1,0,group);
   box(1.8,0.35,0.5,mats.yellow,0,1.9,0,group);
-
   group.position.set(l*2.2,0,z);
   scene.add(group);
-
   objects.push({mesh:group,z,lane:l,type:"overhead"});
 }
 
 // MOEDA
 function coin(l,z){
-  const mesh=new THREE.Mesh(
-    new THREE.TorusGeometry(0.32,0.1,10,24),
-    mats.coin
-  );
-
+  const mesh=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.1,10,24),mats.coin);
   mesh.position.set(l*2.2,1.2,z);
   scene.add(mesh);
-
   objects.push({mesh,z,lane:l,type:"coin"});
 }// GERAR OBSTÁCULOS E MOEDAS
 function spawn(){
   const difficulty=Math.min(score/1500,0.25);
   const r=Math.random();
-
-  // Mais variedade e dificuldade conforme os pontos
   const l=Math.floor(Math.random()*3)-1;
 
-  if(r<0.25+difficulty){
-    train(l,-75);
-  }
-  else if(r<0.48+difficulty){
-    barrier(l,-75);
-  }
-  else if(r<0.68+difficulty){
-    overhead(l,-75);
-  }
-  else {
-    for(let n=0;n<5;n++){
-      coin(l,-75-n*2.5);
-    }
+  if(r<0.25+difficulty) train(l,-75);
+  else if(r<0.48+difficulty) barrier(l,-75);
+  else if(r<0.68+difficulty) overhead(l,-75);
+  else{
+    for(let n=0;n<5;n++) coin(l,-75-n*2.5);
   }
 
-  // Chance de criar um segundo obstáculo em outra faixa
-  if(score>300 && Math.random()<Math.min(0.15+score/5000,0.4)){
+  if(score>300&&Math.random()<Math.min(0.15+score/5000,0.4)){
     let secondLane;
     do{
       secondLane=Math.floor(Math.random()*3)-1;
     }while(secondLane===l);
 
-    if(Math.random()<0.5){
-      barrier(secondLane,-88);
-    }else{
-      train(secondLane,-88);
-    }
+    if(Math.random()<0.5) barrier(secondLane,-88);
+    else train(secondLane,-88);
   }
 }
 
+// ATUALIZAR PLACAR
 function updateHUD(){
-  function updateHUD(){
   document.getElementById("score").textContent=Math.floor(score);
   document.getElementById("coins").textContent=coins;
   document.getElementById("timer").textContent=timeWithoutCoin.toFixed(1);
 }
+
+// REINICIAR PARTIDA
 function reset(){
   objects.forEach(o=>scene.remove(o.mesh));
   objects.length=0;
@@ -437,40 +251,37 @@ function reset(){
   crouching=false;
   jumpTime=0;
   crouchTime=0;
-
   timeWithoutCoin=0;
   timerStopped=false;
 
   player.position.set(0,0,3);
   torso.scale.y=1;
   torso.position.y=1.25;
-
   updateHUD();
 }
 
+// COMEÇAR
 function start(){
   reset();
   document.getElementById("message").style.display="none";
   playing=true;
 }
 
+// MENU E SKINS
 function showMenu(){
   playing=false;
-
   const panel=document.getElementById("message");
   panel.style.display="flex";
 
   panel.innerHTML=`
     <h1>SUBNY 3D</h1>
     <p>ESCOLHA SUA SKIN</p>
-
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
       <button class="skinChoice" data-shirt="16b9c9" data-pants="263c78">AZUL</button>
       <button class="skinChoice" data-shirt="e52b35" data-pants="20232b">VERMELHA</button>
       <button class="skinChoice" data-shirt="9b59ff" data-pants="eeeeee">ROXA</button>
       <button class="skinChoice" data-shirt="20232b" data-pants="ffb900">PRETA</button>
     </div>
-
     <button id="start">JOGAR</button>
   `;
 
@@ -484,9 +295,9 @@ function showMenu(){
   document.getElementById("start").onclick=start;
 }
 
+// FIM DE JOGO
 function endGame(){
   playing=false;
-
   const panel=document.getElementById("message");
   panel.style.display="flex";
 
@@ -505,10 +316,9 @@ function endGame(){
   document.getElementById("backMenu").onclick=showMenu;
 }
 
+// MOVIMENTOS
 function move(dir){
-  if(playing){
-    lane=Math.max(-1,Math.min(1,lane+dir));
-  }
+  if(playing) lane=Math.max(-1,Math.min(1,lane+dir));
 }
 
 function jump(){
@@ -517,7 +327,6 @@ function jump(){
     crouchTime=0;
     torso.scale.y=1;
     torso.position.y=1.25;
-
     jumping=true;
     jumpTime=0;
   }
@@ -551,41 +360,30 @@ renderer.domElement.addEventListener("touchend",e=>{
   const dx=e.changedTouches[0].clientX-startX;
   const dy=e.changedTouches[0].clientY-startY;
 
-  if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<25) return;
 
-  if(Math.abs(dx)>Math.abs(dy)){
-    move(dx>0?1:-1);
-  }else if(dy<0){
-    jump();
-  }else{
-    crouch();
-  }
+  if(Math.abs(dx)>Math.abs(dy)) move(dx>0?1:-1);
+  else if(dy<0) jump();
+  else crouch();
 },{passive:true});// ANIMAÇÃO
 const clock=new THREE.Clock();
 
 function animate(){
   requestAnimationFrame(animate);
-
   const dt=Math.min(clock.getDelta(),0.04);
 
   if(playing){
-
-    // PONTUAÇÃO E VELOCIDADE PROGRESSIVA
+    // PONTOS E VELOCIDADE
     score+=dt*20;
-
     speed=Math.min(38,19+score/350);
 
-    // CRONÔMETRO SEM MOEDA
-    if(!timerStopped){
-      timeWithoutCoin+=dt;
-    }
+    // CRONÔMETRO
+    if(!timerStopped) timeWithoutCoin+=dt;
 
     runTime+=dt*13;
     spawnTimer+=dt;
 
-    // MAIS OBSTÁCULOS CONFORME O TEMPO
     const spawnInterval=Math.max(0.48,1.05-score/5000);
-
     if(spawnTimer>spawnInterval){
       spawn();
       spawnTimer=0;
@@ -594,19 +392,15 @@ function animate(){
     // MOVIMENTO DO PERSONAGEM
     player.position.x+=(lane*2.2-player.position.x)*Math.min(1,dt*12);
 
-    // BRAÇOS E PERNAS
     legs[0].rotation.x=Math.sin(runTime)*0.8;
     legs[1].rotation.x=Math.sin(runTime+Math.PI)*0.8;
-
     arms[0].rotation.x=Math.sin(runTime+Math.PI)*0.65;
     arms[1].rotation.x=Math.sin(runTime)*0.65;
 
     // PULO
     if(jumping){
       jumpTime+=dt;
-
-      player.position.y=
-        Math.sin(Math.min(1,jumpTime/0.78)*Math.PI)*1.75;
+      player.position.y=Math.sin(Math.min(1,jumpTime/0.78)*Math.PI)*1.75;
 
       if(jumpTime>=0.78){
         jumping=false;
@@ -623,31 +417,26 @@ function animate(){
       if(crouchTime>0.85){
         crouching=false;
         torso.scale.y=1;
+        torso.position.y=1.25;
       }
     }else if(!jumping){
       torso.scale.y=1;
       torso.position.y=1.25+Math.abs(Math.sin(runTime*2))*0.055;
     }
 
-    // MOVIMENTAR OBSTÁCULOS E MOEDAS
+    // OBSTÁCULOS E MOEDAS
     for(let i=objects.length-1;i>=0;i--){
       const o=objects[i];
 
       o.z+=speed*dt;
       o.mesh.position.z=o.z;
 
-      if(o.type==="coin"){
-        o.mesh.rotation.y+=dt*4;
-      }
+      if(o.type==="coin") o.mesh.rotation.y+=dt*4;
 
       if(o.z>1.6&&o.z<4.4&&o.lane===lane){
-
         if(o.type==="coin"){
           coins++;
-
-          // PARA O CRONÔMETRO DEFINITIVAMENTE NESTA PARTIDA
           timerStopped=true;
-
           scene.remove(o.mesh);
           objects.splice(i,1);
           continue;
@@ -669,11 +458,9 @@ function animate(){
       }
     }
 
-    // MOVER PRÉDIOS
+    // PRÉDIOS
     buildings.forEach(b=>{
-      if(b.position.z>14){
-        b.position.z-=162;
-      }
+      if(b.position.z>14) b.position.z-=162;
     });
 
     updateHUD();
@@ -681,14 +468,14 @@ function animate(){
 
   camera.position.x+=(player.position.x*0.22-camera.position.x)*0.07;
   camera.lookAt(player.position.x*0.15,1.15,0);
-
   renderer.render(scene,camera);
 }
 
+// INICIAR MENU E ANIMAÇÃO
 showMenu();
 animate();
 
-// AJUSTAR TAMANHO DA TELA
+// AJUSTAR TELA
 window.addEventListener("resize",()=>{
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
