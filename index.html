@@ -246,8 +246,11 @@ function reset(){
   spawnTimer=0;
   runTime=0;
   jumping=false;
-  crouching=false;
-  jumpTime=0;
+crouching=false;
+rolling=false;
+rollTime=0;
+torso.rotation.x=0;
+jumpTime=0;
   crouchTime=0;
   timeWithoutCoin=0;
   timerStopped=false;
@@ -310,7 +313,7 @@ function move(dir){
 }
 
 function jump(){
-  if(playing&&!jumping){
+    if(playing&&!jumping&&!rolling){
     crouching=false;
     crouchTime=0;
     torso.scale.y=1;
@@ -429,7 +432,7 @@ function animate(){
         if(
           o.type==="train"||
           (o.type==="barrier"&&!jumping)||
-          (o.type==="overhead"&&!crouching)
+          (o.type==="overhead"&&!rolling)
         ){
           endGame();
           break;
